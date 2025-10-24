@@ -1,0 +1,105 @@
+{% extends 'planner/base.html' %}
+{% block title %}Logowanie — Youthplanner{% endblock %}
+{% block header %}Zaloguj się{% endblock %}
+{% block subtitle %}Witaj z powrotem — wprowadź swoje dane, aby kontynuować.{% endblock %}
+{% block content %}
+<main>
+  <section class="form-card">
+    <form id="loginForm" class="form-stack" method="post">
+      {% csrf_token %}
+      <label for="email">E‑mail</label>
+      <input id="email" name="email" type="email" placeholder="twoj@email.pl" required />
+
+      <label for="password">Hasło</label>
+      <input id="password" name="password" type="password" placeholder="Twoje hasło" required />
+
+      <div class="form-row">
+        <button class="btn" type="submit">Zaloguj</button>
+        <button type="button" class="btn secondary" id="openSignup">Nie masz konta? Zarejestruj się</button>
+      </div>
+    </form>
+  </section>
+</main>
+<!-- Signup drawer -->
+<div id="drawerOverlay" class="drawer-overlay" hidden></div>
+<div id="signupDrawer" class="signup-drawer" aria-hidden="true">
+  <div class="drawer-handle"></div>
+  <h2>Załóż konto</h2>
+  <form id="signupForm" class="form-stack" method="post">
+    {% csrf_token %}
+    <label for="su_name">Imię</label>
+    <input id="su_name" name="su_name" type="text" placeholder="Twoje imię" required />
+
+    <label for="su_email">E‑mail</label>
+    <input id="su_email" name="su_email" type="email" placeholder="email@przyklad.pl" required />
+
+    <label for="su_password">Hasło</label>
+    <input id="su_password" name="su_password" type="password" placeholder="Hasło (min. 6 znaków)" required />
+
+    <div class="form-row">
+      <button class="btn" type="submit">Zarejestruj się</button>
+      <button type="button" class="btn secondary" id="closeSignup">Anuluj</button>
+    </div>
+  </form>
+</div>
+
+<script>
+  const openBtn = document.getElementById('openSignup');
+  const closeBtn = document.getElementById('closeSignup');
+  const drawer = document.getElementById('signupDrawer');
+  const overlay = document.getElementById('drawerOverlay');
+
+  function openDrawer(){
+    drawer.classList.add('open');
+    drawer.setAttribute('aria-hidden','false');
+    overlay.hidden = false;
+  }
+  function closeDrawer(){
+    drawer.classList.remove('open');
+    drawer.setAttribute('aria-hidden','true');
+    overlay.hidden = true;
+  }
+
+  openBtn.addEventListener('click', openDrawer);
+  closeBtn.addEventListener('click', closeDrawer);
+  overlay.addEventListener('click', closeDrawer);
+
+  // AJAX register
+  document.getElementById('signupForm').addEventListener('submit', async function(e){
+    e.preventDefault();
+    const name = document.getElementById('su_name').value.trim();
+    const email = document.getElementById('su_email').value.trim();
+    const password = document.getElementById('su_password').value;
+  const payload = { username: email, password1: password, password2: password, nick: name };
+    const res = await fetch('/api/register/', { method: 'POST', headers: {'Content-Type':'application/json','X-CSRFToken': getCsrfToken()}, body: JSON.stringify(payload)});
+    if(res.ok){
+      closeDrawer();
+      // after registration, redirect to plan
+      window.location.href = '/plan/';
+    }else{
+      const data = await res.json();
+      alert('Błąd rejestracji: ' + JSON.stringify(data.errors || data));
+    }
+  });
+
+  // handle login form via AJAX
+  document.getElementById('loginForm').addEventListener('submit', async function(e){
+    e.preventDefault();
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    const form = new FormData();
+    form.append('username', email);
+    form.append('password', password);
+    const res = await fetch('/api/login/', { method: 'POST', headers: {'X-CSRFToken': getCsrfToken()}, body: form });
+    if(res.ok){ window.location.href = '/plan/'; }
+    else { const data = await res.json(); alert('Błąd logowania: ' + JSON.stringify(data.errors || data)); }
+  });
+
+  function getCsrfToken(){
+    const name='csrftoken';
+    const cookies=document.cookie.split(';').map(c=>c.trim());
+    for(const c of cookies){ if(c.startsWith(name+'=')) return decodeURIComponent(c.split('=')[1]); }
+    return '';
+  }
+</script>
+{% endblock %}

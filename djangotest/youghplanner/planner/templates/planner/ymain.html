@@ -1,0 +1,47 @@
+{% extends 'planner/base.html' %}
+{% load static %}
+
+{% block title %}Plan dnia — Youthplanner{% endblock %}
+{% block header %}Planner dnia{% endblock %}
+{% block subtitle %}Zarządzaj zadaniami na dziś{% endblock %}
+
+{% block content %}
+<main>
+  <section class="planner">
+    <form id="addTaskForm" class="form-stack">
+      {% csrf_token %}
+      <div class="form-row">
+        <label for="newTitle" class="sr-only">Tytuł zadania</label>
+        <input id="newTitle" name="title" placeholder="Tytuł zadania" required />
+        <label for="newTime" class="sr-only">Czas zadania</label>
+        <input id="newTime" name="time" type="time" />
+        <label for="newPriority" class="sr-only">Priorytet</label>
+        <select id="newPriority" name="priority" aria-label="priorytet">
+          <option value="1">Niski</option>
+          <option value="2">Średni</option>
+          <option value="3" selected>Wysoki</option>
+        </select>
+        <button class="btn" type="submit">Dodaj</button>
+      </div>
+      <textarea id="newDesc" name="description" placeholder="Opis (opcjonalnie)"></textarea>
+    </form>
+
+    <ul id="taskList" class="task-list" aria-live="polite">
+      <!-- tasks rendered by planner/static/planner/app.js -->
+    </ul>
+  </section>
+
+  <aside class="aside-card" aria-labelledby="planner-aside-title">
+  <h3 id="planner-aside-title" class="aside-title">Szybkie informacje</h3>
+    <div class="planner-meta">
+      <div id="summary" class="summary">0 zadanie(ń), 0 wykonane</div>
+      <div id="countdown" class="countdown">Brak nadchodzących zadań</div>
+      <div class="aside-actions">
+        <button id="downloadIcs" class="btn secondary">Pobierz kalendarz (.ics)</button>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<script src="{% static 'planner/app.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Youthplanner{% endblock %}</title>
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'planner/style.css' %}">
+  <meta name="csrf-token" content="{% csrf_token %}">
+</head>
+<body>
+  <div class="wrapper">
+    <header style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
+      <div>
+        <h1>{% block header %}Youthplanner{% endblock %}</h1>
+        <p>{% block subtitle %}{% endblock %}</p>
+      </div>
+      <div>
+        <button id="logoutBtn" class="btn secondary">Wyloguj</button>
+      </div>
+    </header>
+
+    <script>
+      document.getElementById('logoutBtn').addEventListener('click', async function(){
+        try{
+          const res = await fetch('/api/logout/', { method: 'POST', headers: {'X-CSRFToken': (document.cookie.match(/csrftoken=([^;]+)/)||[])[1] || ''} });
+          if(res.ok) window.location.href = '/';
+        }catch(e){ console.error(e); }
+      });
+    </script>
+
+    {% block content %}{% endblock %}
+
+    <footer>
+      <p>&copy; 2025 Youthplanner</p>
+    </footer>
+  </div>
+</body>
+</html>

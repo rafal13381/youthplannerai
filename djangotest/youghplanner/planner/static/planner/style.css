@@ -1,0 +1,214 @@
+/* Skopiowany style.css dla aplikacji planner (używany przez szablony Django) */
+/* Jasny niebiesko-biały motyw dla Youghplanner */
+:root {
+  --blue-50: #f3fbff;
+  --blue-100: #e6f7ff;
+  --blue-200: #cceeff;
+  --blue-300: #99ddff;
+  --blue-400: #66ccff;
+  --blue-500: #33b8ff; /* primary */
+  --blue-600: #2a9be6;
+  --blue-700: #1f7fbf;
+  --white: #ffffff;
+  --muted: #6b7280;
+  --radius: 10px;
+  --max-width: 980px;
+}
+
+/* Reset prosty */
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 30px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+  background: linear-gradient(180deg, var(--blue-50), var(--blue-100));
+  color: #0b2540;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Container */
+header, main, footer { width: 100%; }
+.wrapper {
+  max-width: var(--max-width);
+  margin: 28px auto;
+  padding: 0 20px;
+}
+
+/* Header */
+header {
+  background: linear-gradient(90deg, var(--white) 0%, rgba(255,255,255,0.75) 60%, var(--blue-100) 100%);
+  border-radius: var(--radius);
+  padding: 28px 20px;
+  box-shadow: 0 6px 18px rgba(12,35,66,0.06);
+}
+header h1 {
+  margin: 0 0 6px 0;
+  font-size: 1.9rem;
+  color: var(--blue-700);
+}
+header p { margin: 0; color: var(--muted); }
+
+/* Main layout */
+main {
+  margin-top: 18px;
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: 18px;
+}
+
+/* Left column content */
+main section {
+  background: var(--white);
+  border-radius: 10px;
+  padding: 18px;
+  box-shadow: 0 6px 14px rgba(11,37,66,0.05);
+}
+
+main section h2 {
+  margin: 0 0 10px 0;
+  color: var(--blue-600);
+}
+
+main section ul {
+  margin: 0;
+  padding-left: 1.15rem;
+  color: #12324d;
+}
+
+/* Right column - card */
+.aside-card {
+  background: linear-gradient(180deg, var(--blue-50), var(--white));
+  border-radius: 10px;
+  padding: 18px;
+  align-self: start;
+  box-shadow: 0 6px 14px rgba(11,37,66,0.04);
+}
+
+.aside-actions { margin-top: 12px; }
+
+/* Buttons */
+.btn {
+  display: inline-block;
+  background: var(--blue-500);
+  color: var(--white);
+  padding: 10px 16px;
+  border-radius: 8px;
+  border: none;
+  text-decoration: none;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 120ms ease, box-shadow 120ms ease, background 120ms ease;
+}
+.btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(51,184,255,0.18); }
+.btn.secondary {
+  background: transparent;
+  color: var(--blue-600);
+  border: 1px solid rgba(51,184,255,0.18);
+}
+
+/* Footer */
+footer {
+  margin-top: 22px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+/* Utility */
+.section-list-item {
+  margin-bottom: 10px;
+}
+
+/* Responsive */
+@media (max-width: 880px) {
+  main { grid-template-columns: 1fr; }
+  .wrapper { padding: 0 14px; }
+  header { padding: 20px; }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root { --blue-50: #071527; --blue-100: #072438; --blue-200: #083a53; --white: #e6f2ff; }
+  body { background: linear-gradient(180deg, #021024, #04213a); color: #e8f6ff; }
+  header, main section, .aside-card { background: rgba(6,30,52,0.45); box-shadow: none; }
+  .btn { box-shadow: none; }
+}
+
+/* Planner — lista zadań */
+.tasks { 
+  display: block;
+}
+.task-list { list-style: none; margin: 0; padding: 0; }
+.task { 
+  border-radius: 10px; 
+  background: linear-gradient(180deg, var(--white), #fbfdff);
+  margin-bottom: 12px; 
+  overflow: hidden;
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+.task-row { display: flex; align-items: center; gap: 12px; padding: 12px; }
+.priority-dot { width: 14px; height: 14px; border-radius: 50%; border: none; flex: 0 0 14px; }
+.task-meta { flex: 1; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.task-title { font-weight: 700; color: var(--blue-700); }
+.task-time { color: var(--muted); font-size: 0.95rem; }
+.task-actions { display: flex; gap: 8px; }
+.task-desc { padding: 0 12px 12px 44px; color: #234158; display: none; }
+.task.expanded .task-desc { display: block; }
+.task.done { opacity: 0.55; text-decoration: line-through; }
+
+.add-task { display: flex; gap: 8px; align-items: center; margin-top: 12px; }
+.add-task input[type="text"], .add-task input[type="time"], .add-task select { padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(12,35,66,0.06); }
+.add-task input[type="text"] { flex: 1; }
+.add-task button { white-space: nowrap; }
+
+@media (max-width: 600px) {
+  .task-row { flex-direction: column; align-items: stretch; }
+  .task-meta { justify-content: space-between; }
+  .add-task { flex-direction: column; align-items: stretch; }
+}
+
+/* Auth / drawer styles */
+.form-card { max-width: 560px; margin: 0 auto; }
+.form-stack { display: flex; flex-direction: column; gap: 12px; }
+.form-row { display: flex; gap: 8px; align-items: center; }
+.form-row.column { flex-direction: column; align-items: stretch; }
+input[type="text"], input[type="email"], input[type="password"], input[type="time"], select {
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(12,35,66,0.08);
+  font-size: 0.98rem;
+}
+
+/* Drawer */
+.drawer-overlay {
+  position: fixed; inset: 0; background: rgba(6,30,52,0.35); z-index: 30; -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+}
+.signup-drawer {
+  position: fixed; left: 50%; transform: translateX(-50%);
+  bottom: -100%; width: 100%; max-width: 680px; z-index: 40;
+  background: linear-gradient(180deg, var(--white), var(--blue-50));
+  border-radius: 14px 14px 0 0; padding: 18px; box-shadow: 0 -8px 30px rgba(12,35,66,0.12);
+  transition: bottom 240ms cubic-bezier(.22,1,.36,1);
+}
+.signup-drawer.open { bottom: 24px; }
+.drawer-handle { width: 44px; height: 6px; background: rgba(12,35,66,0.08); border-radius: 6px; margin: 6px auto 12px; }
+
+@media (max-width: 600px) {
+  .signup-drawer.open { bottom: 12px; width: calc(100% - 28px); }
+
+  /* Accessibility helper: visually hidden but accessible label */
+  .sr-only {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0 0 0 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+  }
+
+  /* Aside title helper to avoid inline styles */
+  .aside-title { margin-top: 0; }
+}

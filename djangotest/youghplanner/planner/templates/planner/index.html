@@ -1,0 +1,21 @@
+{% extends 'planner/base.html' %}
+{% block title %}Youthplanner — Witamy{% endblock %}
+{% block header %}Welcome to Youthplanner{% endblock %}
+{% block subtitle %}Your personal planning tool.{% endblock %}
+{% block content %}
+<main>
+  <section>
+    <h2>Features</h2>
+    <ul>
+      <li>Task Management</li>
+      <li>Calendar Integration</li>
+      <li>Goal Setting</li>
+    </ul>
+  </section>
+  <section>
+    <h2>Get Started</h2>
+    <a href="{% url 'planner:signup' %}"><p>Sign up today to start organizing your life!</p></a>
+    <p style="margin-top:12px; color:var(--muted);">Użytkowników: {{ user_count }}</p>
+  </section>
+</main>
+{% endblock %}
