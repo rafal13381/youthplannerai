@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Logowanie — Yougthplanner</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="wrapper">
+    <header>
+      <h1>Zaloguj się</h1>
+      <p>Witaj z powrotem — wprowadź swoje dane, aby kontynuować.</p>
+    </header>
+
+    <main>
+      <section class="form-card">
+        <form id="loginForm" class="form-stack">
+          <label for="email">E‑mail</label>
+          <input id="email" type="email" placeholder="twoj@email.pl" required />
+
+          <label for="password">Hasło</label>
+          <input id="password" type="password" placeholder="Twoje hasło" required />
+
+          <div class="form-row">
+            <button class="btn" type="submit">Zaloguj</button>
+            <button type="button" class="btn secondary" id="openSignup">Nie masz konta? Zarejestruj się</button>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <footer>
+      <p>&copy; 2025 Yougthplanner</p>
+    </footer>
+  </div>
+
+  <!-- Signup drawer -->
+  <div id="drawerOverlay" class="drawer-overlay" hidden></div>
+  <div id="signupDrawer" class="signup-drawer" aria-hidden="true">
+    <div class="drawer-handle"></div>
+    <h2>Załóż konto</h2>
+  <form id="signupForm" class="form-stack">
+      <label for="su_name">Imię</label>
+      <input id="su_name" type="text" placeholder="Twoje imię" required />
+
+      <label for="su_email">E‑mail</label>
+      <input id="su_email" type="email" placeholder="email@przyklad.pl" required />
+
+      <label for="su_password">Hasło</label>
+      <input id="su_password" type="password" placeholder="Hasło (min. 6 znaków)" required />
+
+      <div class="form-row">
+        <button class="btn" type="submit">Zarejestruj się</button>
+        <button type="button" class="btn secondary" id="closeSignup">Anuluj</button>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    const openBtn = document.getElementById('openSignup');
+    const closeBtn = document.getElementById('closeSignup');
+    const drawer = document.getElementById('signupDrawer');
+    const overlay = document.getElementById('drawerOverlay');
+
+    function openDrawer(){
+      drawer.classList.add('open');
+      drawer.setAttribute('aria-hidden','false');
+      overlay.hidden = false;
+    }
+    function closeDrawer(){
+      drawer.classList.remove('open');
+      drawer.setAttribute('aria-hidden','true');
+      overlay.hidden = true;
+    }
+
+    openBtn.addEventListener('click', openDrawer);
+    closeBtn.addEventListener('click', closeDrawer);
+    overlay.addEventListener('click', closeDrawer);
+
+    // prosty handler formularza (symulacja)
+    document.getElementById('signupForm').addEventListener('submit', function(e){
+      e.preventDefault();
+      // tutaj można dodać walidację i wysyłkę
+      closeDrawer();
+      alert('Zarejestrowano (symulacja)');
+    });
+  </script>
+</body>
+</html>
