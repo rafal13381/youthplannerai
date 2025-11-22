@@ -1,0 +1,94 @@
+/* Importujemy ładną czcionkę z Google Fonts */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap');
+
+/* Podstawowe zmienne kolorystyczne z Twojego posta */
+:root {
+    --color-top: #8A23E1; /* Jaśniejszy fiolet z góry */
+    --color-bottom: #4A0D67; /* Ciemniejszy fiolet z dołu */
+    --text-color: #FFFFFF; /* Kolor tekstu */
+}
+
+/* --- Reset i globalne style --- */
+html {
+    height: 100%; /* Upewnia się, że gradient wypełni całą wysokość */
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Poppins', sans-serif; /* Używamy importowanej czcionki */
+    color: var(--text-color);
+    
+    /* GRADIENT - najważniejsza część */
+    background-color: var(--color-bottom); /* Dla starych przeglądarek */
+    background-image: linear-gradient(
+        180deg, /* Kierunek gradientu (góra-dół) */
+        var(--color-top),
+        var(--color-bottom)
+    );
+    background-repeat: no-repeat;
+    background-attachment: fixed; /* Tło stoi w miejscu podczas przewijania */
+}
+
+/* --- Główny kontener --- */
+.container {
+    display: flex;
+    flex-direction: column; /* Układa elementy jeden pod drugim */
+    justify-content: center; /* Centruje w pionie */
+    align-items: center; /* Centruje w poziomie */
+    min-height: 100vh; /* Minimalna wysokość to 100% ekranu */
+    text-align: center;
+    padding: 20px;
+    box-sizing: border-box; /* Padding nie psuje wymiarów */
+}
+
+/* --- Teksty --- */
+h1 {
+    font-size: 3.5rem;
+    font-weight: 600;
+    margin: 0;
+}
+
+h2 {
+    font-size: 1.5rem;
+    font-weight: 400;
+    margin-top: 30px;
+}
+
+/* Główny cytat */
+.motto {
+    font-size: 1.75rem;
+    font-weight: 300;
+    margin: 20px 0;
+    max-width: 600px; /* Aby tekst ładnie się zawijał */
+    line-height: 1.4;
+    font-style: italic; /* Dodałem kursywę dla wyróżnienia */
+}
+
+/* --- Linki social media --- */
+.social-links {
+    margin-top: 30px;
+}
+
+.social-links a {
+    color: var(--text-color);
+    font-size: 2.5rem; /* Rozmiar ikon */
+    margin: 0 15px; /* Odstępy między ikonami */
+    text-decoration: none;
+    transition: transform 0.3s ease; /* Płynne przejście */
+}
+
+.social-links a:hover {
+    transform: scale(1.1); /* Lekkie powiększenie po najechaniu */
+    opacity: 0.8;
+}
+
+/* --- Stopka --- */
+footer {
+    position: absolute;
+    bottom: 20px;
+    width: 100%;
+    text-align: center;
+    font-size: 0.9rem;
+    opacity: 0.7; /* Lekko przezroczysta, jak na zdjęciu */
+}
