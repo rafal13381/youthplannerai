@@ -4,103 +4,138 @@
 //
 //  Created by Rafał Krystek on 12/11/2025.
 //
-
 import SwiftUI
 import SwiftData
 
 struct TasksView: View {
-    // Automatycznie pobiera wszystkie pozycje z bazy, sortując po dacie
-    @Query(sort: \PlannerItem.startDate) private var items: [PlannerItem]
+    @Query var items: [PlannerItem]
     @Environment(\.modelContext) private var modelContext
+    @State private var searchText = ""
 
-    // Logika filtrowania list
-    private var todayItems: [PlannerItem] {
-        items.filter { Calendar.current.isDateInToday($0.startDate) && $0.startDate >= Date() }
+    // Sortowanie i Filtrowanie
+    private var filteredItems: [PlannerItem] {
+        let sorted = items.sorted {
+            if $0.isCompleted != $1.isCompleted { return !$0.isCompleted }
+            if $0.priority.rawValue != $1.priority.rawValue { return $0.priority.rawValue > $1.priority.rawValue }
+            return $0.startDate < $1.startDate
+        }
+        
+        if searchText.isEmpty { return sorted }
+        else { return sorted.filter { $0.title.localizedCaseInsensitiveContains(searchText) } }
     }
     
-    private var upcomingItems: [PlannerItem] {
-        items.filter { !Calendar.current.isDateInToday($0.startDate) && $0.startDate >= Date() }
-    }
-    
-    private var pastItems: [PlannerItem] {
-        items.filter { $0.startDate < Date() }
-    }
+    private var todayItems: [PlannerItem] { filteredItems.filter { Calendar.current.isDateInToday($0.startDate) && !$0.isCompleted } }
+    private var completedItems: [PlannerItem] { filteredItems.filter { $0.isCompleted } }
+    private var upcomingItems: [PlannerItem] { filteredItems.filter { !Calendar.current.isDateInToday($0.startDate) && $0.startDate > Date() && !$0.isCompleted } }
 
     var body: some View {
         NavigationView {
             List {
-                // Ta sekcja imituje "Odliczanie" dla dzisiejszych zadań
-                Section("Dziś (Odliczanie)") {
-                    if todayItems.isEmpty {
-                        Text("Brak zadań na dziś.")
+                if !todayItems.isEmpty {
+                    Section("Dziś (Do zrobienia)") {
+                        ForEach(todayItems) { item in TaskRow(item: item) }
                     }
-                    ForEach(todayItems) { item in
-                        EventRowView(item: item, showRelativeTime: true)
-                    }
-                    .onDelete { offsets in deleteItems(at: offsets, from: todayItems) }
                 }
                 
-                // Ta sekcja to "Nadchodzące"
-                Section("Nadchodzące") {
-                    if upcomingItems.isEmpty {
-                        Text("Brak nadchodzących zadań.")
+                if !upcomingItems.isEmpty {
+                    Section("Nadchodzące") {
+                        ForEach(upcomingItems) { item in TaskRow(item: item) }
                     }
-                    ForEach(upcomingItems) { item in
-                        EventRowView(item: item)
-                    }
-                    .onDelete { offsets in deleteItems(at: offsets, from: upcomingItems) }
                 }
                 
-                Section("Przeszłe") {
-                    if pastItems.isEmpty {
-                        Text("Brak przeszłych zadań.")
+                if !completedItems.isEmpty {
+                    Section("Ukończone") {
+                        ForEach(completedItems) { item in TaskRow(item: item).opacity(0.6) }
+                        .onDelete { idx in deleteItems(at: idx, from: completedItems) }
                     }
-                    ForEach(pastItems) { item in
-                        EventRowView(item: item).opacity(0.6)
-                    }
-                    .onDelete { offsets in deleteItems(at: offsets, from: pastItems) }
                 }
             }
             .navigationTitle("Zadania")
+            .searchable(text: $searchText, prompt: "Szukaj zadań...")
+            .scrollContentBackground(.hidden)
+            .background(Color("AppBackground"))
         }
     }
     
-    // Funkcja do usuwania zadań (przesuń w lewo na liście)
     private func deleteItems(at offsets: IndexSet, from collection: [PlannerItem]) {
-        for index in offsets {
-            let item = collection[index]
-            modelContext.delete(item)
-        }
+        for index in offsets { modelContext.delete(collection[index]) }
     }
 }
 
-// Mały, pomocniczy widok dla pojedynczego wiersza na liście
-struct EventRowView: View {
-    let item: PlannerItem
-    var showRelativeTime: Bool = false // Kontroluje styl wyświetlania daty
-
+// --- WIDOK WIERSZA (Zaktualizowany o zdjęcie) ---
+struct TaskRow: View {
+    @Bindable var item: PlannerItem
+    
+    // Stan do powiększania zdjęcia po kliknięciu
+    @State private var isImagePreviewPresented = false
+    
     var body: some View {
-        VStack(alignment: .leading) {
-            Text(item.title)
-                .font(.headline)
-            
-            if item.startDate > Date() {
-                if showRelativeTime {
-                    // Wyświetla "Za: 1 godzinę", "Za: 10 minut"
-                    // To jest najbliższe "odliczaniu" bez skomplikowanego Timera
-                    Text("Za: \(item.startDate, style: .relative)")
-                        .font(.caption)
-                        .foregroundStyle(.blue)
-                } else {
-                    Text("Termin: \(item.startDate, format: .dateTime.day().month().year())")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+        HStack(alignment: .top) {
+            // Checkbox
+            Button(action: {
+                withAnimation {
+                    item.isCompleted.toggle()
+                    item.completedDate = item.isCompleted ? Date() : nil
                 }
-            } else {
-                Text("Zakończono: \(item.startDate, format: .dateTime.day().month())")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .strikethrough(true) // Przekreślenie dla przeszłych
+            }) {
+                Image(systemName: item.isCompleted ? "checkmark.circle.fill" : "circle")
+                    .font(.title2)
+                    .foregroundColor(item.isCompleted ? .green : .gray)
+            }
+            .buttonStyle(.plain)
+            .padding(.top, 4)
+            
+            VStack(alignment: .leading, spacing: 4) {
+                Text(item.title)
+                    .font(.headline)
+                    .strikethrough(item.isCompleted)
+                    .foregroundColor(item.isCompleted ? .secondary : .primary)
+                
+                HStack {
+                    Label(item.category.rawValue, systemImage: item.category.icon)
+                        .font(.caption2)
+                        .padding(4)
+                        .background(item.category.color.opacity(0.2))
+                        .cornerRadius(4)
+                        .foregroundColor(item.category.color)
+                    
+                    if item.priority != .none {
+                        Circle().fill(item.priority.color).frame(width: 6, height: 6)
+                    }
+                    
+                    Text(item.startDate, format: .dateTime.day().month().hour().minute())
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                }
+                
+                // --- WYŚWIETLANIE MINIATURY ZDJĘCIA ---
+                if let data = item.imageData, let uiImage = UIImage(data: data) {
+                    Button(action: { isImagePreviewPresented = true }) {
+                        Image(uiImage: uiImage)
+                            .resizable()
+                            .scaledToFill()
+                            .frame(width: 60, height: 60)
+                            .cornerRadius(8)
+                            .clipped()
+                    }
+                    .buttonStyle(.plain) // Ważne w liście
+                    .padding(.top, 4)
+                    // Modal z pełnym zdjęciem
+                    .sheet(isPresented: $isImagePreviewPresented) {
+                        VStack {
+                            HStack {
+                                Spacer()
+                                Button("Zamknij") { isImagePreviewPresented = false }
+                                .padding()
+                            }
+                            Image(uiImage: uiImage)
+                                .resizable()
+                                .scaledToFit()
+                            Spacer()
+                        }
+                    }
+                }
+                // --------------------------------------
             }
         }
         .padding(.vertical, 4)

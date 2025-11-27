@@ -4,8 +4,8 @@
 //
 //  Created by Rafał Krystek on 12/11/2025.
 //
-
 import SwiftUI
+import SwiftData
 
 struct ContentView: View {
     // Śledzi, która zakładka jest aktywna. Zaczynamy od "Zadania" (tag 1)
@@ -16,7 +16,7 @@ struct ContentView: View {
     var body: some View {
         TabView(selection: $selectedTab) {
             
-            // 1. Zakładka Kalendarz
+            // 1. Kalendarz
             CalendarView()
                 .tabItem {
                     Image(systemName: "calendar")
@@ -24,7 +24,7 @@ struct ContentView: View {
                 }
                 .tag(0)
 
-            // 2. Zakładka Zadania (Główna)
+            // 2. Zadania (Główna)
             TasksView()
                 .tabItem {
                     Image(systemName: "list.bullet")
@@ -33,31 +33,30 @@ struct ContentView: View {
                 .tag(1)
 
             // 3. Przycisk "Dodaj" (Placeholder)
-            // Ta zakładka nic nie wyświetla, służy tylko jako przycisk
             Text("Dodaj")
                 .tabItem {
-                    Image(systemName: "plus.app.fill") // Duża ikona "plus"
+                    Image(systemName: "plus.app.fill")
                     Text("Dodaj")
                 }
                 .tag(2)
 
-            // 4. Zakładka AI
-            Text("Widok AI (do zrobienia)")
+            // 4. Inteligentne (Zgodnie z życzeniem - na dolnej belce)
+            SmartAddView()
                 .tabItem {
-                    Image(systemName: "sparkles")
-                    Text("AI")
+                    Image(systemName: "wand.and.stars")
+                    Text("Inteligentne")
                 }
                 .tag(3)
 
-            // 5. Zakładka Ustawienia
-            Text("Widok Ustawień (do zrobienia)")
+            // 5. MENU (Więcej) - To tutaj wzywamy Twój nowy widok!
+            MoreMenuView() // <--- TU JEST KLUCZOWA ZMIANA
                 .tabItem {
-                    Image(systemName: "gear")
-                    Text("Ustawienia")
+                    Image(systemName: "square.grid.2x2.fill") // Ikona kafelków
+                    Text("Menu")
                 }
                 .tag(4)
         }
-        // Obserwuje zmianę zakładki
+        // Obserwuje zmianę zakładki (dla przycisku Dodaj)
         .onChange(of: selectedTab) { _, newTab in
             if newTab == 2 { // Jeśli kliknięto "Dodaj"
                 isShowingAddSheet = true // Pokaż modal
@@ -67,8 +66,12 @@ struct ContentView: View {
         // Definicja modalu, który się wysunie
         .sheet(isPresented: $isShowingAddSheet) {
             AddItemView()
-                // Możesz ustawić wysokość modalu
                 .presentationDetents([.medium, .large])
         }
     }
+}
+
+#Preview {
+    ContentView()
+        .modelContainer(for: PlannerItem.self, inMemory: true)
 }

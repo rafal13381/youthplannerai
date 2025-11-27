@@ -9,57 +9,50 @@ import SwiftUI
 import SwiftData
 
 struct CalendarView: View {
-    // Pobiera wszystkie pozycje z bazy
+    // Musimy pobrać wszystkie zadania, aby przekazać je do kalendarza
     @Query(sort: \PlannerItem.startDate) private var items: [PlannerItem]
-    // Przechowuje datę wybraną w kalendarzu
+    
+    // Ta data będzie zmieniana przez nasz niestandardowy kalendarz
     @State private var selectedDate: Date = Date()
     
-    // Filtruje pozycje tylko dla wybranego dnia
+    // Filtr dla listy poniżej kalendarza
     private var itemsOnSelectedDate: [PlannerItem] {
         items.filter {
-            // Porównuje tylko dzień, ignorując czas
             Calendar.current.isDate($0.startDate, inSameDayAs: selectedDate)
         }
     }
-    
+
     var body: some View {
         NavigationView {
             VStack {
-                // To jest wbudowany kalendarz SwiftUI
-                DatePicker(
-                    "Wybierz datę",
-                    selection: $selectedDate,
-                    displayedComponents: .date
-                )
-                .datePickerStyle(.graphical)
-                .padding(.horizontal)
+                // --- ZMIANA ---
+                // Używamy naszego nowego, czystego kalendarza SwiftUI
+                CustomCalendarView(selectedDate: $selectedDate, items: items)
+                    .padding(.horizontal)
+                // --- KONIEC ZMIANY ---
                 
-                // Lista wydarzeń pod kalendarzem
-                // Poprawiony kod
+                // Ta lista pozostaje bez zmian
                 List {
-                    Section { // <-- 1. Usuń tytuł z tego miejsca
-                        
-                        // ... cała zawartość sekcji zostaje bez zmian ...
+                    Section {
                         if itemsOnSelectedDate.isEmpty {
                             Text("Brak wydarzeń na ten dzień.")
                         }
                         ForEach(itemsOnSelectedDate) { item in
                             EventRowView(item: item)
                         }
-                        
-                    } header: { // <-- 2. Dodaj ten blok "header"
-                        
-                        // 3. Stwórz widok nagłówka ręcznie
-                        // Ten sposób działa od iOS 13
+                    } header: {
                         HStack(spacing: 5) {
                             Text("Wydarzenia na")
                             Text(selectedDate, style: .date)
                         }
-                        .textCase(nil) // To sprawi, że tekst nie będzie pisany wielkimi literami
+                        .textCase(nil)
                     }
                 }
-                .navigationTitle("Kalendarz")
+                .scrollContentBackground(.hidden)
+                .background(Color("AppBackground"))
             }
+            .navigationTitle("Kalendarz")
+            .background(Color("AppBackground").ignoresSafeArea())
         }
     }
 }
