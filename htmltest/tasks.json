@@ -1,0 +1,29 @@
+[
+  {
+    "id": 1763847065234,
+    "title": "Nauka-zadanie (2 dni wcześniej): sprawdzian z polskiego",
+    "time": "18:00",
+    "priority": 3,
+    "description": "Zaplanuj czas na powtórkę i naukę z wyprzedzeniem.",
+    "date": "2025-12-10",
+    "done": false
+  },
+  {
+    "id": 1763847065229,
+    "title": "sprawdzian z polskiego",
+    "time": "15:00",
+    "priority": 2,
+    "description": "",
+    "date": "2025-12-12",
+    "done": false
+  },
+  {
+    "id": 1763847065236,
+    "title": "Nauka-zadanie (1 dzień wcześniej): sprawdzian z polskiego",
+    "time": "18:00",
+    "priority": 3,
+    "description": "Ostatnie powtórzenie i utrwalenie materiału.",
+    "date": "2025-12-11",
+    "done": false
+  }
+]
